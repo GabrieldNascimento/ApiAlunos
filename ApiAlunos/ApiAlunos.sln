@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiAlunos - Backup", "ApiAlunos - Backup.csproj", "{6832CF83-AE00-04CD-B0EA-171013FBD625}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiAlunos", "ApiAlunos.csproj", "{DFB545BE-7E5B-206A-D32C-9EF8F9A6B02B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6832CF83-AE00-04CD-B0EA-171013FBD625}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6832CF83-AE00-04CD-B0EA-171013FBD625}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6832CF83-AE00-04CD-B0EA-171013FBD625}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6832CF83-AE00-04CD-B0EA-171013FBD625}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DFB545BE-7E5B-206A-D32C-9EF8F9A6B02B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DFB545BE-7E5B-206A-D32C-9EF8F9A6B02B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DFB545BE-7E5B-206A-D32C-9EF8F9A6B02B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DFB545BE-7E5B-206A-D32C-9EF8F9A6B02B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3576BAAC-EFDE-4020-B23E-815728444982}
+	EndGlobalSection
+EndGlobal
