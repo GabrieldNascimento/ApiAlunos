@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using ApiAlunos.Infrastructure.UnitOfWork;
 using ApiAlunos.Infrastructure.Repositories;
 using ApiAlunos.Application.Services;
+using ApiAlunos.Middlewares.Exceptions;
 namespace ApiAlunos
 {
     public static class HostingExtensions
@@ -23,6 +24,7 @@ namespace ApiAlunos
                     "Database:ConnectionString não configurada")
                 .ValidateOnStart();
 
+
             builder.Services.AddDbContext<AppDbContext>((sp, options) =>
             {
                 var dbOptions = sp
@@ -34,6 +36,9 @@ namespace ApiAlunos
                     ServerVersion.AutoDetect(dbOptions.ConnectionString)
                 );
             });
+
+            builder.Services.AddAuthorization();
+            builder.Services.AddAuthentication("Bearer").AddJwtBearer();
 
             builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
             builder.Services.AddScoped<IStudentService, StudentService>();
@@ -49,9 +54,12 @@ namespace ApiAlunos
                 app.UseSwaggerUI();
             }
 
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
+
 
             app.MapControllers();
 

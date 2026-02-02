@@ -6,9 +6,6 @@ namespace ApiAlunos.Application.Services
 {
     public interface IStudentService
     {
-        // Checks
-        Task<bool> ExistsAsync(Guid id);
-        Task<bool> NameExistsAsync(string name);
 
         // Queries with pagination
         Task<PagedResult<StudentResponse>> GetAllAsync(PageRequest pagination);
@@ -17,12 +14,12 @@ namespace ApiAlunos.Application.Services
 
         // Query by unique identifier
         Task<StudentResponse?> GetByNameAsync(string name);
-
+        Task<StudentResponse?> GetByIdAsync(Guid id);
+        
         // Business operations
         Task<StudentResponse> CreateStudentAsync(CreateStudentRequest request, Course course);
-        Task<StudentResponse> UpdateStudentAsync(Guid id, UpdateStudentRequest request);
+        Task<StudentResponse> PatchStudentAsync(Guid id, PatchStudentRequest request);
         Task<StudentResponse> ChangeStudentCourseAsync(Guid id, Course newCourse);
+        Task<bool> RemoveEntityAsync(Guid id);
     }
-
-
 }

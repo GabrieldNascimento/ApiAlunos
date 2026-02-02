@@ -2,7 +2,7 @@
 {
     public class PagedResult<T>
     {
-        private const int MaxPageSize = 40;
+        private const int MaxPageSize = 50;
         public IReadOnlyList<T> Items { get; }
         public int Page { get; }
         public int TotalItems { get; } 

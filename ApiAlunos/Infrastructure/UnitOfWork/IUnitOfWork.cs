@@ -2,6 +2,6 @@
 {
     public interface IUnitOfWork : IDisposable
     {
-        Task CommitAsync();
+        Task<bool> CommitAsync();
     }
 }

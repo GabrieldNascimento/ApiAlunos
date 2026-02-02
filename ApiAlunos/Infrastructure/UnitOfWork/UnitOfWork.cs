@@ -9,10 +9,11 @@ namespace ApiAlunos.Infrastructure.UnitOfWork{
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        public async Task CommitAsync()
+        public async Task<bool> CommitAsync()
         {
-            await _context.SaveChangesAsync();
-        
+            var affectedRows = await _context.SaveChangesAsync();
+            return affectedRows > 0;
+
         }
 
         public void Dispose()

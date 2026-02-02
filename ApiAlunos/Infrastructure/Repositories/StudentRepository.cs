@@ -49,7 +49,7 @@ namespace ApiAlunos.Infrastructure.Repositories
         public async Task<bool> NameExistsAsync(string name) =>
             await _context.Students.AnyAsync(s => s.Name == name);
 
-        // Auxiliar de paginação
+        // Helper
         private async Task<PagedResult<Student>> PaginateAsync(IQueryable<Student> query, PageRequest pagination) {
             var totalItems = await query.CountAsync();
 

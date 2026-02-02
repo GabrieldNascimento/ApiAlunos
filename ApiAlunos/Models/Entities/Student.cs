@@ -4,10 +4,9 @@ using System.Text.RegularExpressions;
 
 namespace ApiAlunos.Models.Entities
 {
-    public class Student
+    public class Student : Entity
     {
         // Properties
-        public Guid Id { get; private set; }
         public string Name { get; private set; }
         public string Email { get; private set; }
         public DateTime DateOfBirth { get; private set; }
@@ -30,15 +29,17 @@ namespace ApiAlunos.Models.Entities
 
         // Set Methods
 
-        public void SetName(string name) {
+        public bool SetName(string name) {
             if (string.IsNullOrWhiteSpace(name)) {
                 throw new InvalidStudentNameException("Student name cannot be empty or whitespace.");
             }
-
+            if (String.Equals(name, Name, StringComparison.Ordinal)) return false;
+            
             Name = name;
+            return true;
         }
 
-        public void SetEmail(string email) {
+        public bool SetEmail(string email) {
             if (string.IsNullOrWhiteSpace(email)) {
                 throw new InvalidStudentEmailException("Student email cannot be empty.");
             }
@@ -51,10 +52,13 @@ namespace ApiAlunos.Models.Entities
                 throw new InvalidStudentEmailException("Student email format is invalid.");
             }
 
+            if (String.Equals(email, Email, StringComparison.Ordinal)) return false;
+
             Email = email;
+            return true;
         }
 
-        public void SetDateOfBirth(DateTime dateOfBirth) {
+        public bool SetDateOfBirth(DateTime dateOfBirth) {
             var today = DateTime.Today;
 
             if (dateOfBirth > today) {
@@ -67,24 +71,27 @@ namespace ApiAlunos.Models.Entities
                 throw new InvalidStudentDateOfBirthException($"Age must be between {MinAge} and {MaxAge}.");
             }
 
+            if (DateOfBirth == dateOfBirth) return false;
+
             DateOfBirth = dateOfBirth;
+            return true;
         }
 
-        private void SetCourse(Course course) {
+        private bool SetCourse(Course course) {
             if (!Enum.IsDefined(typeof(Course), course)) {
                 throw new InvalidStudentCourseException("The selected course is invalid.");
             }
 
+            if (StudentCourse == course) return false;
+
             StudentCourse = course;
+            return true;
         }
 
         // Change Methods
-        public void ChangeCourse(Course course) {
-            if (course == StudentCourse) {
-                return;
-            }
-
-            SetCourse(course);
+            //Semantic boundary
+        public bool ChangeCourse(Course course) {
+            return SetCourse(course);
         }
 
         // Helper

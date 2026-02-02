@@ -16,5 +16,6 @@ namespace ApiAlunos.Infrastructure.Repositories
         Task<PagedResult<Student>> GetByAgeAsync(int age, PageRequest pagination);
 
         Task<PagedResult<Student>> GetByCourseAsync(Course course, PageRequest pagination);
+
     }
 }

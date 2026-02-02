@@ -1,9 +1,11 @@
 ﻿using ApiAlunos.Application.Commom;
 using ApiAlunos.Context;
+using ApiAlunos.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace ApiAlunos.Infrastructure.Repositories
 {
-    public class Repository<T> : IRepository<T> where T : class
+    public class Repository<T> : IRepository<T> where T : Entity
     {
         private readonly AppDbContext _context;
 
@@ -17,11 +19,9 @@ namespace ApiAlunos.Infrastructure.Repositories
         }
 
         public async Task<bool> ExistsAsync(Guid id) {
-            var entity = Guard.AgainstNull(
-                await _context.Set<T>().FindAsync(id)
-            );
-            return entity is not null;
+            return await _context.Set<T>().AnyAsync(e => e.Id == id);
         }
+
 
         public async Task<T?> GetByIdAsync(Guid id) {
             var entity = Guard.AgainstNull(
@@ -45,7 +45,7 @@ namespace ApiAlunos.Infrastructure.Repositories
             var trackedEntity = Guard.AgainstNull(
                 await _context.Set<T>().FindAsync(id)
             );
-
+            //Só marca como modified o que mudou, não a entidade inteira, como seria no código abaixo(comentado)
             _context.Entry(trackedEntity).CurrentValues.SetValues(entity);
             // _context.Entry(trackedEntity).State = EntityState.Modified;
         }

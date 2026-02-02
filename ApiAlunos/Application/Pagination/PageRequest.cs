@@ -1,26 +1,30 @@
-﻿namespace ApiAlunos.Application.Pagination
+﻿using ApiAlunos.Exceptions.InvalidData;
+
+namespace ApiAlunos.Application.Pagination
 {
     public sealed class PageRequest
     {
-        public int Page { get; }
-        public int PageSize { get; }
+        public int Page { get; private set; }
+        public int PageSize { get; private set; }
 
         public int Offset =>
             (Page - 1) * PageSize;
 
-        private PageRequest(int page, int pageSize) {
-            Page = page;
-            PageSize = pageSize;
+        public PageRequest(int page, int pageSize) {
+            SetPage(page);
+            SetPageSize(pageSize);
         }
 
-        public static PageRequest Create(int page, int pageSize) {
-            if (page <= 0)
-                throw new ArgumentOutOfRangeException(nameof(page));
+        private void SetPage(int page) {
+            if (page < 1)
+                throw new InvalidPageException();
+            Page = page;
+        }
 
-            if (pageSize <= 0)
-                throw new ArgumentOutOfRangeException(nameof(pageSize));
-
-            return new PageRequest(page, pageSize);
+        private void SetPageSize(int pageSize) {
+            if (pageSize < 1 || pageSize > 50)
+                throw new InvalidPageSizeException();
+            PageSize = pageSize;
         }
     }
 }
