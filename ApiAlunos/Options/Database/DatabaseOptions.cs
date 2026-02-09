@@ -1,4 +1,4 @@
-﻿namespace ApiAlunos.Options
+﻿namespace ApiAlunos.Options.Database
 {
     public class DatabaseOptions
     {

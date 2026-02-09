@@ -1,4 +1,4 @@
-﻿using ApiAlunos.Application.DTOs;
+﻿using ApiAlunos.Application.DTOs.Students;
 using ApiAlunos.Application.Pagination;
 using ApiAlunos.Models.Enums;
 

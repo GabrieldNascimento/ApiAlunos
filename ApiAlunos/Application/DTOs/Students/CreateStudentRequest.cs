@@ -1,4 +1,4 @@
-﻿namespace ApiAlunos.Application.DTOs
+﻿namespace ApiAlunos.Application.DTOs.Students
 {
     public record CreateStudentRequest(
         string Name,

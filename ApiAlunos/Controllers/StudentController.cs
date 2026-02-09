@@ -1,4 +1,4 @@
-﻿using ApiAlunos.Application.DTOs;
+﻿using ApiAlunos.Application.DTOs.Students;
 using ApiAlunos.Application.Pagination;
 using ApiAlunos.Application.Services;
 using ApiAlunos.Exceptions.InvalidData;
@@ -6,22 +6,25 @@ using ApiAlunos.Exceptions.InvalidUse;
 using ApiAlunos.Models.Entities;
 using ApiAlunos.Models.Enums;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ApiAlunos.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class StudentsController : ControllerBase
     {
         private readonly IStudentService _studentService;
-        private readonly ILogger _logger;
-        public StudentsController(IStudentService studentService, ILogger loger) {
+        private readonly ILogger<StudentsController> _logger;
+        public StudentsController(IStudentService studentService, ILogger<StudentsController> loger) {
             _studentService = studentService;
             _logger = loger;
         }
 
         // GET: api/students?page=1&pageSize=10
         // GET: api/students?course=Math&age=20&name=John
+        [Authorize(Policy = "StudentsRead")]
         [HttpGet]
         public async Task<ActionResult<PagedResult<StudentResponse>>> GetAll(
             [FromQuery] PageRequest pagination,
@@ -51,6 +54,7 @@ namespace ApiAlunos.Controllers
         }
 
         // GET: api/students/{id}
+        [Authorize(Policy = "StudentsRead")]
         [HttpGet("{id:Guid}", Name = "GetStudentById")]
         public async Task<ActionResult<StudentResponse>> GetById(Guid id) {
             var student = await _studentService.GetByIdAsync(id);
@@ -59,6 +63,7 @@ namespace ApiAlunos.Controllers
         }
 
         // POST: api/students
+        [Authorize(Policy = "StudentsCreate")]
         [HttpPost]
         public async Task<ActionResult<StudentResponse>> Create([FromBody] CreateStudentRequest request,[FromQuery] Course course) {
             if (request == null || !ModelState.IsValid)
@@ -74,6 +79,7 @@ namespace ApiAlunos.Controllers
         }
 
         // PATCH: api/students/{id}
+        [Authorize(Policy = "StudentsUpdate")]
         [HttpPatch("{id:Guid}")]
         public async Task<ActionResult<StudentResponse>> Patch(
             Guid id,
@@ -89,6 +95,7 @@ namespace ApiAlunos.Controllers
         }
 
         // PUT: api/students/{id}/course
+        [Authorize(Policy = "StudentsUpdate")]
         [HttpPut("{id:Guid}/course")]
         public async Task<ActionResult<StudentResponse>> ChangeCourse(Guid id, [FromBody] Course newCourse) {
             var updatedStudent = await _studentService.ChangeStudentCourseAsync(id, newCourse);
@@ -97,6 +104,7 @@ namespace ApiAlunos.Controllers
             return Ok(updatedStudent);
         }
 
+        [Authorize(Policy = "StudentsDelete")]
         [HttpDelete("{id:Guid}")]
         public async Task<ActionResult<bool>> Delete(Guid id) {
             var removed = await _studentService.RemoveEntityAsync(id);
