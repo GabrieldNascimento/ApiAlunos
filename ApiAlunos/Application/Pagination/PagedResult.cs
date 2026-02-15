@@ -1,5 +1,14 @@
 ﻿namespace ApiAlunos.Application.Pagination
 {
+
+    /// <summary>
+    /// Represents a paginated result set.
+    /// </summary>
+    /// <typeparam name="T">Type of the items in the result.</typeparam>
+    /// <remarks>
+    /// Provides pagination metadata such as total items,
+    /// total pages, and navigation helpers.
+    /// </remarks>
     public class PagedResult<T>
     {
         private const int MaxPageSize = 50;

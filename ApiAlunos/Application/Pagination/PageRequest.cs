@@ -2,6 +2,10 @@
 
 namespace ApiAlunos.Application.Pagination
 {
+    /// <summary>
+    /// Represents a pagination request,
+    /// encapsulating page number and page size validation.
+    /// </summary>
     public sealed class PageRequest
     {
         public int Page { get; private set; }

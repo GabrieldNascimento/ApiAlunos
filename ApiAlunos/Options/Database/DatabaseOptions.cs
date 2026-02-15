@@ -1,7 +1,14 @@
 ﻿namespace ApiAlunos.Options.Database
 {
+    /// <summary>
+    /// Represents database configuration settings
+    /// loaded from application configuration.
+    /// </summary>
     public class DatabaseOptions
     {
-        public string ConnectionString { get; init; } = null;
+        /// <summary>
+        /// Gets the database connection string.
+        /// </summary>
+        public required string ConnectionString { get; init; }
     }
 }

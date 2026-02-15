@@ -4,6 +4,12 @@ using System.Text.RegularExpressions;
 
 namespace ApiAlunos.Models.Entities
 {
+
+    /// <summary>
+    /// Represents a student within the system.
+    /// Encapsulates business rules related to identity,
+    /// age validation, email validation and course assignment.
+    /// </summary>
     public class Student : Entity
     {
         // Properties

@@ -2,6 +2,7 @@
 using ApiAlunos.Application.Services.Auth;
 using ApiAlunos.Authorization;
 using ApiAlunos.Models.Entities;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,9 +12,15 @@ using System.Security.Claims;
 
 namespace ApiAlunos.Controllers.Auth
 {
-    [Route("api/[controller]")]
+    /// <summary>
+    /// Handles authentication, authorization, token management,
+    /// and role administration operations.
+    /// </summary>
+    [Route("api/v{version:apiVersion}/[controller]")]
+    [ApiVersion("1.0", Deprecated = false)]
     [ApiController]
     [Authorize]
+    [Produces("application/json")]
     public class AuthController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -35,10 +42,25 @@ namespace ApiAlunos.Controllers.Auth
 
 
 
-        [EnableRateLimiting("PerUser")]
+
+        /// <summary>
+        /// Authenticates a user and generates access and refresh tokens.
+        /// </summary>
+        /// <param name="loginModel">User login credentials.</param>
+        /// <returns>
+        /// Returns JWT access token, refresh token, and expiration date if authentication succeeds.
+        /// </returns>
+        /// <response code="200">Authentication successful.</response>
+        /// <response code="401">Invalid login credentials.</response>
+
+        [EnableRateLimiting("AuthLimit")]
         [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginModel loginModel) {
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> Login([FromBody] LoginModel loginModel) 
+        {
             var user = await _userManager.FindByNameAsync(loginModel.LoginName!);
 
             if (user is null || !await _userManager.CheckPasswordAsync(user, loginModel.Password!)) {
@@ -49,11 +71,11 @@ namespace ApiAlunos.Controllers.Auth
             var userRoles = await _userManager.GetRolesAsync(user);
 
             var authClaims = new List<Claim>
-    {
-        new Claim(ClaimTypes.Name, user.UserName!),
-        new Claim(ClaimTypes.Email, user.Email!),
-        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-    };
+            {
+                new Claim(ClaimTypes.Name, user.UserName!),
+                new Claim(ClaimTypes.Email, user.Email!),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
 
             foreach (var role in userRoles) {
                 // role no JWT
@@ -87,14 +109,30 @@ namespace ApiAlunos.Controllers.Auth
 
 
 
-        [EnableRateLimiting("PerUser")]
+
+        /// <summary>
+        /// Registers a new user in the system.
+        /// </summary>
+        /// <param name="registerModel">User registration data.</param>
+        /// <returns>
+        /// Success message if user creation succeeds.
+        /// </returns>
+        /// <response code="200">User created successfully.</response>
+        /// <response code="500">Creation failed.</response>
+        /// <response> code="400">User already exists.</response>
+
+        [EnableRateLimiting("AuthLimit")]
         [AllowAnonymous]
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterModel registerModel) {
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> Register([FromBody] RegisterModel registerModel) 
+        {
             var userExists = await _userManager.FindByNameAsync(registerModel.UserName!);
             if (userExists != null) {
                 _logger.LogWarning("Attempt to register already existing user {UserName}", registerModel.UserName);
-                return StatusCode(StatusCodes.Status500InternalServerError,
+                return StatusCode(StatusCodes.Status400BadRequest,
                     new Response { Status = "Error", Message = "User already exists!" });
             }
 
@@ -120,9 +158,22 @@ namespace ApiAlunos.Controllers.Auth
 
 
 
-        [EnableRateLimiting("PerUser")]
+
+        /// <summary>
+        /// Generates a new access token using a valid refresh token.
+        /// </summary>
+        /// <param name="tokenModel">Expired access token and valid refresh token.</param>
+        /// <returns>
+        /// Returns a new access token, refresh token, and expiration date.
+        /// </returns>
+        /// <response code="200">Token refreshed successfully.</response>
+        /// <response code="400">Invalid or expired token.</response>
+        
+        [EnableRateLimiting("AuthLimit")]
         [AllowAnonymous]
         [HttpPost("refresh-token")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> RefreshToken(TokenModel tokenModel) {
             if (tokenModel is null) {
                 _logger.LogWarning("Null token model received for refresh");
@@ -164,8 +215,22 @@ namespace ApiAlunos.Controllers.Auth
 
 
 
+
+        /// <summary>
+        /// Revokes the refresh token of a specific user.
+        /// </summary>
+        /// <param name="username">The username whose refresh token will be revoked.</param>
+        /// <returns>
+        /// No content if the token is successfully revoked.
+        /// </returns>
+        /// <response code="204">Token revoked successfully.</response>
+        /// <response code="404">User not found.</response>
+
+        [EnableRateLimiting("PerUser")]
         [Authorize(Policy = "AuthRevoke")]
         [HttpPost("revoke/{username}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Revoke(string username) {
             var user = await _userManager.FindByNameAsync(username);
             if (user is null) {
@@ -182,8 +247,24 @@ namespace ApiAlunos.Controllers.Auth
         }
 
 
+
+
+        /// <summary>
+        /// Creates a new role in the system.
+        /// </summary>
+        /// <param name="roleName">Name of the role to be created.</param>
+        /// <returns>
+        /// Success message if the role is created.
+        /// </returns>
+        /// <response code="200">Role created successfully.</response>
+        /// <response code="400">Role already exists.</response>
+        /// <response code="500">Role creation failed.</response>
         [Authorize(Policy = "RolesCreate")]
+        [EnableRateLimiting("PerUser")]
         [HttpPost("createRole")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateRole(string roleName) {
             if (await _roleManager.RoleExistsAsync(roleName)) {
                 _logger.LogWarning("Attempt to create existing role {RoleName}", roleName);
@@ -202,8 +283,25 @@ namespace ApiAlunos.Controllers.Auth
         }
 
 
+
+
+        /// <summary>
+        /// Assigns a role to an existing user.
+        /// </summary>
+        /// <param name="userEmail">Email of the user.</param>
+        /// <param name="roleName">Role to assign.</param>
+        /// <returns>
+        /// Success message if the role assignment succeeds.
+        /// </returns>
+        /// <response code="200">Role assigned successfully.</response>
+        /// <response code="404">User or role not found.</response>
+        /// <response code="500">Role assignment failed.</response>
         [Authorize(Policy = "RolesAssign")]
+        [EnableRateLimiting("PerUser")]
         [HttpPost("addUserToRole")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> AddUserToRole(string userEmail, string roleName) {
             var user = await _userManager.FindByEmailAsync(userEmail);
             if (user is null || !await _roleManager.RoleExistsAsync(roleName)) {

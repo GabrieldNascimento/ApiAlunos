@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.34928.147
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiAlunos", "ApiAlunos\ApiAlunos.csproj", "{A3A9416C-1A3C-4632-9A5F-B9A66708F48D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApiAlunos", "ApiAlunos\ApiAlunos.csproj", "{A3A9416C-1A3C-4632-9A5F-B9A66708F48D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiAlunosxUnitTests", "ApiAlunosxUnitTests\ApiAlunosxUnitTests.csproj", "{BB40F0E0-2F91-4F44-85E1-F143FF426B5D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{A3A9416C-1A3C-4632-9A5F-B9A66708F48D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A3A9416C-1A3C-4632-9A5F-B9A66708F48D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A3A9416C-1A3C-4632-9A5F-B9A66708F48D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BB40F0E0-2F91-4F44-85E1-F143FF426B5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB40F0E0-2F91-4F44-85E1-F143FF426B5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BB40F0E0-2F91-4F44-85E1-F143FF426B5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BB40F0E0-2F91-4F44-85E1-F143FF426B5D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

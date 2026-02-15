@@ -6,18 +6,18 @@ using ApiAlunos.Infrastructure.Repositories;
 using ApiAlunos.Infrastructure.UnitOfWork;
 using ApiAlunos.Models.Entities;
 using ApiAlunos.Models.Enums;
-using Microsoft.EntityFrameworkCore;
-//        
+using Microsoft.EntityFrameworkCore;   
 
 namespace ApiAlunos.Application.Services
 {
-    public class StudentService : IStudentService
+    public class StudentsService : IStudentService
     {
         private readonly IStudentRepository _repository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<StudentService> _logger;
+        private readonly ILogger<StudentsService> _logger;
 
-        public StudentService(IStudentRepository repository, IUnitOfWork unitOfWork, ILogger<StudentService> logger) {
+
+        public StudentsService(IStudentRepository repository, IUnitOfWork unitOfWork, ILogger<StudentsService> logger) {
             _repository = repository;
             _unitOfWork = unitOfWork;
             _logger = logger;

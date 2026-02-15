@@ -16,12 +16,33 @@ using ApiAlunos.Options.Jwt;
 using ApiAlunos.Options.Database;
 using ApiAlunos.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting; 
+using Asp.Versioning;
+using System.Threading.RateLimiting;
+using System.Reflection;
+
+
 namespace ApiAlunos
 {
+    /// <summary>
+    /// Provides extension methods for configuring application services
+    /// and the HTTP request pipeline.
+    /// </summary>
+    /// <remarks>
+    /// Centralizes dependency injection, authentication, authorization,
+    /// API versioning, rate limiting, Swagger configuration,
+    /// and middleware registration.
+    /// </remarks>
     public static class HostingExtensions
     {
-        
+
+        /// <summary>
+        /// Registers application services, infrastructure components,
+        /// authentication, authorization, versioning, rate limiting,
+        /// and Swagger configuration.F
+        /// </summary>
+        /// <param name="builder">Web application builder instance.</param>
+        /// <returns>The configured builder.</returns>
+
         public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder) {
             // Controllers & API
             builder.Services.AddControllers();
@@ -34,10 +55,20 @@ namespace ApiAlunos
                     "v1",
                     new OpenApiInfo
                     {
-                        Title = "My API",
+                        Title = "Student Management API",
                         Version = "v1",
+                        Description = "A RESTful API for managing students, built with ASP.NET Core for study purposes.",
+                        License = new OpenApiLicense
+                        {
+                            Name = "MIT License",
+                            Url = new Uri("https://opensource.org/licenses/MIT")
+                        }
                     }
                 );
+
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                options.IncludeXmlComments(xmlPath);
 
                 options.AddSecurityDefinition(
                     "Bearer",
@@ -131,7 +162,7 @@ namespace ApiAlunos
                 options.AddPolicy(name: corsName, policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:5173") // ou 3000, 4200, etc
+                        .WithOrigins("http://localhost:5173") 
                         .WithMethods("GET", "POST")
                         .AllowAnyHeader()
                         .AllowCredentials();
@@ -178,6 +209,7 @@ namespace ApiAlunos
                         JwtBearerDefaults.AuthenticationScheme;
                 })
                 .AddJwtBearer();
+
             //Rate Limiter
             builder.Services.AddRateLimiter(options =>
             {
@@ -215,12 +247,45 @@ namespace ApiAlunos
                         }
                     );
                 });
+
+                options.AddPolicy("AuthLimit", context =>
+                {
+                    var key = context.Connection.RemoteIpAddress!.ToString();
+
+                    return RateLimitPartition.GetTokenBucketLimiter(
+                        key,
+                        _ => new TokenBucketRateLimiterOptions
+                        {
+                            TokenLimit = 3,
+                            TokensPerPeriod = 3,
+                            ReplenishmentPeriod = TimeSpan.FromSeconds(10),
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        }
+                    );
+                });
+            });
+
+
+            //Versioning
+            builder.Services.AddApiVersioning(versioningOptions => {
+
+                versioningOptions.DefaultApiVersion = new ApiVersion(1.0);
+                versioningOptions.AssumeDefaultVersionWhenUnspecified = false;
+                versioningOptions.ReportApiVersions = true;
+                versioningOptions.ApiVersionReader = ApiVersionReader
+                .Combine(new UrlSegmentApiVersionReader());
+            }).AddApiExplorer(explorerOptions => {
+
+                explorerOptions.GroupNameFormat = "'v'VVV";
+                explorerOptions.SubstituteApiVersionInUrl = true;
+
             });
 
 
             // Application services
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IStudentService, StudentsService>();
             builder.Services.AddScoped<IStudentRepository, StudentRepository>();
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped(
@@ -231,6 +296,12 @@ namespace ApiAlunos
             return builder;
         }
 
+
+        /// <summary>
+        /// Configures the HTTP request pipeline and middleware components.
+        /// </summary>
+        /// <param name="app">Web application instance.</param>
+        /// <returns>The configured application.</returns>
 
         public static WebApplication ConfigurePipeLine(this WebApplication app) {
             if (app.Environment.IsDevelopment()) {

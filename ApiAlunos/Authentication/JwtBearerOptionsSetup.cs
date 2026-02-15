@@ -6,6 +6,14 @@
 namespace ApiAlunos.Authentication
 {
 
+    /// <summary>
+    /// Configures JWT bearer authentication options
+    /// using values defined in <see cref="JwtOptions"/>.
+    /// </summary>
+    /// <remarks>
+    /// Sets token validation parameters such as issuer,
+    /// audience, lifetime validation and signing key.
+    /// </remarks>
     public sealed class JwtBearerOptionsSetup
         : IConfigureOptions<JwtBearerOptions>
     {
@@ -15,6 +23,10 @@ namespace ApiAlunos.Authentication
             _jwt = jwt.Value;
         }
 
+
+        /// <summary>
+        /// Configures the JWT bearer authentication options.
+        /// </summary>
         public void Configure(JwtBearerOptions options) {
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_jwt.SecretKey)

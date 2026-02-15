@@ -2,6 +2,7 @@
 {
     public enum Course
     {
+        Math,
         Medicine,
         Law,
         Engineering,

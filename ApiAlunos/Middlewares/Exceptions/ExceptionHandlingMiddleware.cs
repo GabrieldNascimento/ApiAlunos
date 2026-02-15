@@ -3,6 +3,14 @@ using ApiAlunos.Exceptions.InvalidUse;
 
 namespace ApiAlunos.Middlewares.Exceptions
 {
+    /// <summary>
+    /// Middleware responsible for handling unhandled exceptions
+    /// and translating domain exceptions into standardized HTTP responses.
+    /// </summary>
+    /// <remarks>
+    /// Maps known domain exceptions to appropriate status codes
+    /// and logs unexpected errors.
+    /// </remarks>
     public class ExceptionHandlingMiddleware
     {
         private readonly RequestDelegate _next;
@@ -12,6 +20,11 @@ namespace ApiAlunos.Middlewares.Exceptions
             _next = next;
             _logger = logger;
         }
+
+        /// <summary>
+        /// Processes the HTTP request and handles exceptions thrown
+        /// during pipeline execution.
+        /// </summary>
 
         public async Task Invoke(HttpContext context) {
             try {
