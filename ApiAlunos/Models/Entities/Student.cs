@@ -25,12 +25,12 @@ namespace ApiAlunos.Models.Entities
         private const int MinAge = 17;
 
         // Constructor
-        public Student(string name, string email, DateTime dateOfBirth, Course course) {
+        public Student(string name, string email, DateTime dateOfBirth, Course studentCourse) {
             Id = Guid.NewGuid();
             SetName(name);
             SetEmail(email);
             SetDateOfBirth(dateOfBirth);
-            SetCourse(course);
+            SetCourse(studentCourse);
         }
 
         // Set Methods
@@ -83,14 +83,14 @@ namespace ApiAlunos.Models.Entities
             return true;
         }
 
-        private bool SetCourse(Course course) {
-            if (!Enum.IsDefined(typeof(Course), course)) {
+        private bool SetCourse(Course studentCourse) {
+            if (!Enum.IsDefined(typeof(Course), studentCourse)) {
                 throw new InvalidStudentCourseException("The selected course is invalid.");
             }
 
-            if (StudentCourse == course) return false;
+            if (StudentCourse == studentCourse) return false;
 
-            StudentCourse = course;
+            StudentCourse = studentCourse;
             return true;
         }
 

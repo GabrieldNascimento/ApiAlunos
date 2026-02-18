@@ -9,7 +9,6 @@ namespace ApiAlunos.Infrastructure.Repositories
 {
     public class StudentRepository : Repository<Student>, IStudentRepository
     {
-        private readonly AppDbContext _context;
 
         public StudentRepository(AppDbContext context) : base(context) { }
 

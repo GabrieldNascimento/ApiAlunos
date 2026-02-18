@@ -4,7 +4,7 @@ using ApiAlunos.Exceptions.InvalidData;
 using ApiAlunos.Exceptions.InvalidUse;
 using ApiAlunos.Models.Enums;
 
-namespace ApiAlunos.Application.Services
+namespace ApiAlunos.Application.Services.Students.Interfaces
 {
     /// <summary>
     /// Defines business operations related to student management,

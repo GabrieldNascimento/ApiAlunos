@@ -7,6 +7,10 @@ builder.ConfigureServices();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment()) {
+    await app.SeedIdentityAsync();
+}
+
 app.ConfigurePipeLine();
 
 app.Run();

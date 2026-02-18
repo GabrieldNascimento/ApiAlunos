@@ -1,14 +1,15 @@
 ﻿using ApiAlunos.Application.DTOs.Students;
 using ApiAlunos.Application.Pagination;
+using ApiAlunos.Application.Services.Students.Interfaces;
 using ApiAlunos.Exceptions.InvalidData;
 using ApiAlunos.Exceptions.InvalidUse;
 using ApiAlunos.Infrastructure.Repositories;
 using ApiAlunos.Infrastructure.UnitOfWork;
 using ApiAlunos.Models.Entities;
 using ApiAlunos.Models.Enums;
-using Microsoft.EntityFrameworkCore;   
+using Microsoft.EntityFrameworkCore;
 
-namespace ApiAlunos.Application.Services
+namespace ApiAlunos.Application.Services.Students
 {
     public class StudentsService : IStudentService
     {
@@ -17,7 +18,8 @@ namespace ApiAlunos.Application.Services
         private readonly ILogger<StudentsService> _logger;
 
 
-        public StudentsService(IStudentRepository repository, IUnitOfWork unitOfWork, ILogger<StudentsService> logger) {
+        public StudentsService(IStudentRepository repository, IUnitOfWork unitOfWork, ILogger<StudentsService> logger)
+        {
             _repository = repository;
             _unitOfWork = unitOfWork;
             _logger = logger;
@@ -26,21 +28,25 @@ namespace ApiAlunos.Application.Services
         // -----------------------------
         // Queries with pagination
         // -----------------------------
-        public async Task<PagedResult<StudentResponse>> GetAllAsync(PageRequest pagination) {
+        public async Task<PagedResult<StudentResponse>> GetAllAsync(PageRequest pagination)
+        {
             var pagedStudents = await _repository.GetAllAsync(pagination);
             _logger.LogInformation("Retrieved {Count} students for page {Page}", pagedStudents.Items.Count, pagination.Page);
             return MapToResponse(pagedStudents);
         }
 
-        public async Task<PagedResult<StudentResponse>> GetByCourseAsync(Course course, PageRequest pagination) {
+        public async Task<PagedResult<StudentResponse>> GetByCourseAsync(Course course, PageRequest pagination)
+        {
             ValidateCourse(course);
             var pagedStudents = await _repository.GetByCourseAsync(course, pagination);
             _logger.LogInformation("Retrieved {Count} students for course {Course} on page {Page}", pagedStudents.Items.Count, course, pagination.Page);
             return MapToResponse(pagedStudents);
         }
 
-        public async Task<PagedResult<StudentResponse>> GetByAgeAsync(int age, PageRequest pagination) {
-            if (age < 0 || age > 130) {
+        public async Task<PagedResult<StudentResponse>> GetByAgeAsync(int age, PageRequest pagination)
+        {
+            if (age < 0 || age > 130)
+            {
                 _logger.LogWarning("Invalid age parameter: {Age}", age);
                 throw new InvalidStudentDateOfBirthException("Age must be between 0 and 130.");
             }
@@ -53,9 +59,11 @@ namespace ApiAlunos.Application.Services
         // -----------------------------
         // Query by unique identifier
         // -----------------------------
-        public async Task<StudentResponse?> GetByNameAsync(string name) {
+        public async Task<StudentResponse?> GetByNameAsync(string name)
+        {
             var student = await _repository.GetByNameAsync(name);
-            if (student == null) {
+            if (student == null)
+            {
                 _logger.LogWarning("Student with name {Name} not found", name);
                 return null;
             }
@@ -64,9 +72,11 @@ namespace ApiAlunos.Application.Services
             return MapToResponse(student);
         }
 
-        public async Task<StudentResponse?> GetByIdAsync(Guid id) {
+        public async Task<StudentResponse?> GetByIdAsync(Guid id)
+        {
             var student = await _repository.GetByIdAsync(id);
-            if (student == null) {
+            if (student == null)
+            {
                 _logger.LogWarning("Student with ID {StudentId} not found", id);
                 return null;
             }
@@ -78,10 +88,12 @@ namespace ApiAlunos.Application.Services
         // -----------------------------
         // Business operations
         // -----------------------------
-        public async Task<StudentResponse> CreateStudentAsync(CreateStudentRequest request, Course course) {
+        public async Task<StudentResponse> CreateStudentAsync(CreateStudentRequest request, Course course)
+        {
             ValidateCourse(course);
 
-            if (await _repository.NameExistsAsync(request.Name)) {
+            if (await _repository.NameExistsAsync(request.Name))
+            {
                 _logger.LogWarning("Attempt to create student with existing name {Name}", request.Name);
                 throw new InvalidStudentNameException("Student name already exists.");
             }
@@ -95,7 +107,8 @@ namespace ApiAlunos.Application.Services
             return MapToResponse(student);
         }
 
-        public async Task<StudentResponse> PatchStudentAsync(Guid id, PatchStudentRequest request) {
+        public async Task<StudentResponse> PatchStudentAsync(Guid id, PatchStudentRequest request)
+        {
             var student = await _repository.GetByIdAsync(id)
                           ?? throw new StudentNotFoundException(id);
 
@@ -104,18 +117,21 @@ namespace ApiAlunos.Application.Services
             if (request.Email is not null) hasChange |= student.SetEmail(request.Email);
             if (request.DateOfBirth.HasValue) hasChange |= student.SetDateOfBirth(request.DateOfBirth.Value);
 
-            if (hasChange) {
+            if (hasChange)
+            {
                 await _unitOfWork.CommitAsync();
                 _logger.LogInformation("Student {StudentId} patched successfully", student.Id);
             }
-            else {
+            else
+            {
                 _logger.LogInformation("Patch called for Student {StudentId} but no changes detected", student.Id);
             }
 
             return MapToResponse(student);
         }
 
-        public async Task<bool> RemoveEntityAsync(Guid id) {
+        public async Task<bool> RemoveEntityAsync(Guid id)
+        {
             await _repository.RemoveAsync(id);
             var removed = await _unitOfWork.CommitAsync();
 
@@ -128,7 +144,8 @@ namespace ApiAlunos.Application.Services
         }
 
 
-        public async Task<StudentResponse> ChangeStudentCourseAsync(Guid id, Course newCourse) {
+        public async Task<StudentResponse> ChangeStudentCourseAsync(Guid id, Course newCourse)
+        {
             ValidateCourse(newCourse);
 
             var student = await _repository.GetByIdAsync(id)
@@ -136,11 +153,13 @@ namespace ApiAlunos.Application.Services
 
             bool hasChange = student.ChangeCourse(newCourse);
 
-            if (hasChange) {
+            if (hasChange)
+            {
                 await _unitOfWork.CommitAsync();
                 _logger.LogInformation("Student {StudentId} course changed to {Course}", student.Id, newCourse);
             }
-            else {
+            else
+            {
                 _logger.LogInformation("ChangeCourse called for Student {StudentId} but course was already {Course}", student.Id, newCourse);
             }
 
@@ -150,7 +169,8 @@ namespace ApiAlunos.Application.Services
         // -----------------------------
         // Mapping helpers / Helpers
         // -----------------------------
-        private StudentResponse MapToResponse(Student student) {
+        private StudentResponse MapToResponse(Student student)
+        {
             return new StudentResponse(
                 student.Id,
                 student.Name,
@@ -159,7 +179,8 @@ namespace ApiAlunos.Application.Services
             );
         }
 
-        private PagedResult<StudentResponse> MapToResponse(PagedResult<Student> pagedStudents) {
+        private PagedResult<StudentResponse> MapToResponse(PagedResult<Student> pagedStudents)
+        {
             var mappedItems = pagedStudents.Items.Select(MapToResponse).ToList();
             return PagedResult<StudentResponse>.Create(
                 mappedItems,
@@ -169,8 +190,10 @@ namespace ApiAlunos.Application.Services
             );
         }
 
-        public static void ValidateCourse(Course course) {
-            if (!Enum.IsDefined(typeof(Course), course)) {
+        public static void ValidateCourse(Course course)
+        {
+            if (!Enum.IsDefined(typeof(Course), course))
+            {
                 throw new InvalidStudentCourseException("The specified course is invalid.");
             }
         }

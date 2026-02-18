@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ApiAlunos.Infrastructure.UnitOfWork;
 using ApiAlunos.Infrastructure.Repositories;
-using ApiAlunos.Application.Services;
 using ApiAlunos.Middlewares.Exceptions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -19,6 +18,14 @@ using Microsoft.AspNetCore.RateLimiting;
 using Asp.Versioning;
 using System.Threading.RateLimiting;
 using System.Reflection;
+using ApiAlunos.Application.Services.Auth.Interfaces;
+using ApiAlunos.Application.Services.Students;
+using ApiAlunos.Application.Services.Students.Interfaces;
+using ApiAlunos.Application.Services.Cache.Interfaces;
+using ApiAlunos.Application.Services.Cache;
+using ApiAlunos.Options.Swagger;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using Asp.Versioning.ApiExplorer;
 
 
 namespace ApiAlunos
@@ -51,20 +58,6 @@ namespace ApiAlunos
             // Swagger
             builder.Services.AddSwaggerGen(options =>
             {
-                options.SwaggerDoc(
-                    "v1",
-                    new OpenApiInfo
-                    {
-                        Title = "Student Management API",
-                        Version = "v1",
-                        Description = "A RESTful API for managing students, built with ASP.NET Core for study purposes.",
-                        License = new OpenApiLicense
-                        {
-                            Name = "MIT License",
-                            Url = new Uri("https://opensource.org/licenses/MIT")
-                        }
-                    }
-                );
 
                 var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -109,8 +102,8 @@ namespace ApiAlunos
                 .Validate(
                     o => !string.IsNullOrWhiteSpace(o.ConnectionString),
                     "Database:ConnectionString is not defined"
-                )
-                .ValidateOnStart();
+                );
+            // .ValidateOnStart();
 
             // Options - JWT
             builder.Services
@@ -121,20 +114,8 @@ namespace ApiAlunos
                         !string.IsNullOrWhiteSpace(o.SecretKey) &&
                         o.SecretKey.Length >= 32,
                     "JWT SecretKey must be at least 32 characters long"
-                )
-                .ValidateOnStart();
-
-            builder.Services.AddSingleton<
-                IConfigureOptions<JwtBearerOptions>,
-                JwtBearerOptionsSetup
-            >();
-
-            builder.Services.AddSingleton<SymmetricSecurityKey>(sp =>
-            {
-                var jwtOptions = sp.GetRequiredService<IOptions<JwtOptions>>().Value;
-                var keyBytes = Encoding.UTF8.GetBytes(jwtOptions.SecretKey);
-                return new SymmetricSecurityKey(keyBytes);
-            });
+                );
+ 
 
             // Database
             builder.Services.AddDbContext<AppDbContext>((sp, options) =>
@@ -200,6 +181,7 @@ namespace ApiAlunos
             });
 
             // Authentication
+            // Authentication
             builder.Services
                 .AddAuthentication(options =>
                 {
@@ -208,7 +190,35 @@ namespace ApiAlunos
                     options.DefaultChallengeScheme =
                         JwtBearerDefaults.AuthenticationScheme;
                 })
-                .AddJwtBearer();
+                .AddJwtBearer(options =>
+                {
+                    var jwtOptions = builder.Configuration
+                        .GetSection(JwtOptions.SectionName)
+                        .Get<JwtOptions>();
+
+                    var key = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtOptions.SecretKey)
+                    );
+
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,   
+                        ValidateAudience = true, 
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+
+                        ValidIssuer = jwtOptions.Issuer,    
+                        ValidAudience = jwtOptions.Audience,
+
+                        IssuerSigningKey = key,
+
+                        RoleClaimType = "role",
+                        NameClaimType = "unique_name",
+
+                        ClockSkew = TimeSpan.FromMinutes(2)
+                    };
+                });
+
 
             //Rate Limiter
             builder.Services.AddRateLimiter(options =>
@@ -266,6 +276,8 @@ namespace ApiAlunos
                 });
             });
 
+            //Cache
+            builder.Services.AddMemoryCache();
 
             //Versioning
             builder.Services.AddApiVersioning(versioningOptions => {
@@ -284,10 +296,13 @@ namespace ApiAlunos
 
 
             // Application services
+            builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IStudentService, StudentsService>();
             builder.Services.AddScoped<IStudentRepository, StudentRepository>();
             builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<ICacheService, MemoryCacheService>();
+
             builder.Services.AddScoped(
                 typeof(IRepository<>),
                 typeof(Repository<>)
@@ -306,7 +321,17 @@ namespace ApiAlunos
         public static WebApplication ConfigurePipeLine(this WebApplication app) {
             if (app.Environment.IsDevelopment()) {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(options =>
+                {
+                    var provider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+
+                    foreach (var description in provider.ApiVersionDescriptions) {
+                        options.SwaggerEndpoint(
+                            $"/swagger/{description.GroupName}/swagger.json",
+                            description.GroupName.ToUpperInvariant());
+                    }
+                });
+
             }
 
             app.UseMiddleware<ExceptionHandlingMiddleware>();

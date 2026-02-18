@@ -42,6 +42,12 @@ namespace ApiAlunos.Context
                 );
             });
 
+            builder.Entity<ApplicationUser>(entity =>
+            {
+                entity.Property(u => u.RefreshToken).HasMaxLength(4000).IsRequired(false);
+                entity.Property(u => u.RefreshTokenExpiryTime).IsRequired(false);
+            });
+
             base.OnModelCreating(builder);
         }
 

@@ -26,20 +26,27 @@ namespace ApiAlunosxUnitTests.UnitTests
                 .Setup(s => s.ChangeStudentCourseAsync(id, newCourse))
                 .ReturnsAsync(updatedStudent);
 
+            // Mock do cache
+            _cacheMock.Setup(c => c.Remove($"student_{id}"));
+            _cacheMock.Setup(c => c.RemoveByPrefix("students_page_"));
+            _cacheMock.Setup(c => c.SetAsync($"student_{id}", updatedStudent, It.IsAny<TimeSpan>()))
+                      .Returns(Task.CompletedTask);
+
             // Act
             var result = await _studentsController.ChangeCourse(id, newCourse);
 
             // Assert
             result.Result.Should().BeOfType<OkObjectResult>();
-
             var okResult = result.Result as OkObjectResult;
             okResult!.Value.Should().BeEquivalentTo(updatedStudent);
 
-            _studentServiceMock.Verify(
-                s => s.ChangeStudentCourseAsync(id, newCourse),
-                Times.Once);
-        }
+            _studentServiceMock.Verify(s => s.ChangeStudentCourseAsync(id, newCourse), Times.Once);
 
+            // Verifica chamadas do cache
+            _cacheMock.Verify(c => c.Remove($"student_{id}"), Times.Once);
+            _cacheMock.Verify(c => c.RemoveByPrefix("students_page_"), Times.Once);
+            _cacheMock.Verify(c => c.SetAsync($"student_{id}", updatedStudent, It.IsAny<TimeSpan>()), Times.Once);
+        }
 
         [Fact]
         public async Task ChangeCourse_ShouldThrowStudentNotFoundException_WhenStudentDoesNotExist() {
@@ -52,13 +59,17 @@ namespace ApiAlunosxUnitTests.UnitTests
                 .ThrowsAsync(new StudentNotFoundException());
 
             // Act
-            Func<Task> act = async () =>
-                await _studentsController.ChangeCourse(id, newCourse);
+            Func<Task> act = async () => await _studentsController.ChangeCourse(id, newCourse);
 
             // Assert
-            await act.Should()
-                .ThrowAsync<StudentNotFoundException>();
+            await act.Should().ThrowAsync<StudentNotFoundException>();
+
+            // Cache não deve ser chamado
+            _cacheMock.Verify(c => c.Remove(It.IsAny<string>()), Times.Never);
+            _cacheMock.Verify(c => c.RemoveByPrefix(It.IsAny<string>()), Times.Never);
+            _cacheMock.Verify(c => c.SetAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<TimeSpan>()), Times.Never);
         }
+
 
     }
 }

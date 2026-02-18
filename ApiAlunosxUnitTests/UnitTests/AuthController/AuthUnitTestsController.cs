@@ -1,5 +1,5 @@
 ﻿using ApiAlunos.Application.Services;
-using ApiAlunos.Application.Services.Auth;
+using ApiAlunos.Application.Services.Auth.Interfaces;
 using ApiAlunos.Controllers;
 using ApiAlunos.Controllers.Auth;
 using ApiAlunos.Models.Entities;

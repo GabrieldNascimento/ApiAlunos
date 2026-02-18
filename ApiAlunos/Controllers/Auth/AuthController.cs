@@ -1,5 +1,5 @@
 ﻿using ApiAlunos.Application.DTOs.Auth;
-using ApiAlunos.Application.Services.Auth;
+using ApiAlunos.Application.Services.Auth.Interfaces;
 using ApiAlunos.Authorization;
 using ApiAlunos.Models.Entities;
 using Asp.Versioning;
@@ -119,7 +119,7 @@ namespace ApiAlunos.Controllers.Auth
         /// </returns>
         /// <response code="200">User created successfully.</response>
         /// <response code="500">Creation failed.</response>
-        /// <response> code="400">User already exists.</response>
+        /// <response code="400">User already exists.</response>
 
         [EnableRateLimiting("AuthLimit")]
         [AllowAnonymous]

@@ -1,7 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
-namespace ApiAlunos.Application.Services.Auth
+namespace ApiAlunos.Application.Services.Auth.Interfaces
 {
     using Microsoft.IdentityModel.Tokens;
     using System.Security.Claims;

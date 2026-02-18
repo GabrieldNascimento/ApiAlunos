@@ -5,17 +5,18 @@ using System.Text;
 using System.Security.Cryptography;
 using ApiAlunos.Options.Jwt;
 using Microsoft.Extensions.Options;
+using ApiAlunos.Application.Services.Auth.Interfaces;
 
 namespace ApiAlunos.Application.Services.Auth
 {
     public class TokenService : ITokenService
     {
         private readonly JwtOptions _options;
-        private readonly SymmetricSecurityKey _securityKey;
+ 
 
-        public TokenService(IOptions<JwtOptions> options, SymmetricSecurityKey securityKey) {
+        public TokenService(IOptions<JwtOptions> options ) {
             _options = options.Value;
-            _securityKey = securityKey;
+            
         }
 
 
@@ -23,7 +24,11 @@ namespace ApiAlunos.Application.Services.Auth
         public (string Token, DateTime Expires) GenerateAccessToken(IEnumerable<Claim> claims) {
             var expires = DateTime.UtcNow.AddMinutes(_options.TokenValidityInMinutes);
 
-            var credentials = new SigningCredentials(_securityKey, SecurityAlgorithms.HmacSha256);
+            var key = new SymmetricSecurityKey(
+           Encoding.UTF8.GetBytes(_options.SecretKey)
+            );
+
+            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -42,13 +47,18 @@ namespace ApiAlunos.Application.Services.Auth
         }
 
         public ClaimsPrincipal GetFromExpiredToken(string token) {
+
+            var key = new SymmetricSecurityKey(
+           Encoding.UTF8.GetBytes(_options.SecretKey)
+            );   
+
             var tokenValidationParameters = new TokenValidationParameters
             {
                 ValidateIssuer = true,
                 ValidateAudience = true,
                 ValidateLifetime = false, 
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = _securityKey,
+                IssuerSigningKey = key,
                 ValidIssuer = _options.Issuer,
                 ValidAudience = _options.Audience
             };
@@ -84,8 +94,5 @@ namespace ApiAlunos.Application.Services.Auth
             
             return refreshToken;
         }
-
-        
-
     }
 }
